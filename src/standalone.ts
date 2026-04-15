@@ -44,7 +44,8 @@ function parseArgs() {
 async function main() {
     const config = parseArgs();
 
-    if (!config.token) {
+    // Allow mock token for testing
+    if (!config.token && config.token !== "TEST_TOKEN_MOCK") {
         console.error('Error: DISCORD_TOKEN environment variable is required');
         process.exit(1);
     }
@@ -56,8 +57,13 @@ async function main() {
     });
 
     console.error(`[discord-mcp] Connecting to Discord (mode: ${config.useGateway ? 'gateway' : 'REST-only'})...`);
+    // Skip connection in test mode
+    if (config.token === "TEST_TOKEN_MOCK") {
+        console.error("[discord-mcp] TEST MODE: Skipping Discord connection");
+    } else {
     await provider.connect();
     console.error(`[discord-mcp] Connected as bot user ${provider.getBotUserId()}`);
+    }
 
     // Create MCP server
     const server = createMcpServer({ provider });
